@@ -1,0 +1,78 @@
+==================================================
+ SessCue Connector — Installation (English / Deutsch)
+==================================================
+
+ENGLISH
+
+SessCue Connector shows the SessCue board on an old iPad or iPhone,
+using nothing but the charging cable. It works with iOS 9 and with iOS or
+iPadOS 16 and 17. Install SessCue first and keep it open.
+
+1. Drag "SessCue Connector" onto the "Applications" folder.
+2. Open it from the "Applications" folder. The first time, your Mac
+   blocks it, just like SessCue. Click "Done", then: Apple logo in the
+   top left corner, "System Settings", "Privacy & Security", all the
+   way down, "Open Anyway", and once more "Open Anyway".
+   No window opens. You find the Connector at the very top of your
+   screen, near the clock: a small iPad.
+3. Connect the device with the cable, unlock it and tap "Trust".
+4. On the device: "Settings", "Safari", "Advanced", turn on "Web
+   Inspector". Then set "Auto-Lock" to "Never" ("Settings", "Display &
+   Brightness"; in iOS 9 "Settings", "General").
+5. iOS and iPadOS 16 or 17: open a new tab in Safari on the device and
+   type exactly
+      data:,sesscue
+   then tap "Go". A blank page appears with nothing but the word
+   "sesscue", and a little later the board. Leave this tab open.
+   iOS 9: type exactly about:blank in Safari, with the colon and without
+   spaces, then tap "Go". The page shows four steps; follow them. Then
+   tap the new icon "SessCue".
+
+From now on, SessCue starts the Connector for you. You can turn this off
+in SessCue's settings: "Show the board on iPad or iPhone".
+
+Click the small iPad at any time: the menu says what to do next.
+In detail, and how to remove it:
+https://github.com/minimaltools4mac/sesscue/tree/main/connector
+
+
+--------------------------------------------------
+DEUTSCH
+
+SessCue Connector zeigt die Tafel von SessCue auf einem alten iPad oder
+iPhone, nur über das Ladekabel. Er funktioniert mit iOS 9 und mit iOS
+oder iPadOS 16 und 17. Installieren Sie zuerst SessCue und lassen Sie es
+geöffnet.
+
+1. Ziehen Sie "SessCue Connector" auf den Ordner "Applications". So
+   heißt hier der Ordner "Programme".
+2. Öffnen Sie ihn aus dem Ordner "Programme". Beim ersten Mal hält Ihr
+   Mac ihn an, genau wie SessCue. Klicken Sie auf "Fertig" und dann:
+   Apfel oben links, "Systemeinstellungen", "Datenschutz &
+   Sicherheit", ganz nach unten, "Dennoch öffnen" und noch einmal
+   "Dennoch öffnen".
+   Es öffnet sich kein Fenster. Sie finden den Connector ganz oben am
+   Bildschirm, bei der Uhr: als kleines iPad.
+3. Stecken Sie das Gerät mit dem Kabel an, entsperren Sie es und tippen
+   Sie auf "Vertrauen".
+4. Auf dem Gerät: "Einstellungen", "Safari", "Erweitert",
+   "Web-Inspektor" einschalten (heißt manchmal "Webinformationen").
+   Stellen Sie dann "Automatische Sperre" auf "Nie" ("Einstellungen",
+   "Anzeige & Helligkeit", bei iOS 9 "Einstellungen", "Allgemein").
+5. iOS und iPadOS 16 oder 17: Öffnen Sie auf dem Gerät in Safari
+   einen neuen Tab und tippen Sie genau
+      data:,sesscue
+   und dann auf "Öffnen". Es erscheint eine leere Seite, auf der nur
+   "sesscue" steht, und kurz danach die Tafel. Lassen Sie diesen Tab
+   offen.
+   iOS 9: Tippen Sie in Safari genau about:blank, mit Doppelpunkt und
+   ohne Leerzeichen, und dann auf "Öffnen". Auf der Seite erscheinen
+   vier Schritte, folgen Sie ihnen. Tippen Sie dann auf das neue Symbol
+   "SessCue".
+
+Von nun an startet SessCue den Connector mit. Abschalten können Sie das
+in den Einstellungen von SessCue: "Tafel auf iPad oder iPhone zeigen".
+
+Klicken Sie jederzeit auf das kleine iPad: Im Menü steht, was als
+Nächstes zu tun ist. Ausführlich, auch zum Entfernen:
+https://github.com/minimaltools4mac/sesscue/tree/main/connector

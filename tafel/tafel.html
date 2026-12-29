@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>SessCue</title>
+<style>
+/* Farben von der Minix2-Seite. Nur Mittel, die Safari auf iOS 9.3 kennt: flexbox, keine Raster, keine Schatten. */
+:root{--ebene:#0b0d10;--flaeche:#14171c;--linie:rgba(255,255,255,.09);
+  --tinte:#eef1f4;--tinte2:#a3acb7;--tinte3:#7b8591;--gut:#53c556;--warn:#fbb315;--blau:#4a9cf2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:100%;height:768px;height:100vh;height:100dvh;overflow:hidden;background:#0b0d10;color:var(--tinte);font-family:-apple-system,"Helvetica Neue",sans-serif}
+#ipad{width:100%;height:768px;height:100vh;height:100dvh;background:var(--ebene);padding:20px;overflow:hidden;-webkit-user-select:none;user-select:none}
+.zahl,.uhr{font-family:"DIN Alternate",-apple-system,sans-serif}
+.kopf{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;height:76px;margin-bottom:18px}
+.zeichen{width:64px;height:64px;border-radius:12px;border:1px solid;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;margin-right:20px}
+.zeichen.warn{background:#33290f;border-color:#7d5d14;color:var(--warn)} .zeichen.gut{background:#12261a;border-color:#26622e;color:var(--gut)} .zeichen.still{background:#14171c;border-color:#333942;color:var(--tinte3)}
+.zeichen .zahl{font-size:42px;line-height:1}
+.kopf .text{-webkit-flex:1;flex:1;min-width:0}
+.kopf h1{font-size:34px;font-weight:700;letter-spacing:-.3px} h1.warn{color:var(--warn)} h1.gut{color:var(--gut)}
+.kopf p{font-size:18px;color:var(--tinte2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .kopf p b{color:var(--tinte);font-weight:600}
+.uhr{font-size:58px;line-height:1;margin-left:20px}
+.mitte{display:-webkit-flex;display:flex}
+/* Füllt das Fenster; auf dem iPad sind das genau 1024 x 768 mit 590 und 376 breiten Spalten */
+.links,.rechts{height:634px;height:calc(100vh - 134px);height:calc(100dvh - 134px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.links{-webkit-flex:590 1 0px;flex:590 1 0px;min-width:0;margin-right:18px} .rechts{-webkit-flex:376 1 0px;flex:376 1 0px;min-width:0}
+h2{font-size:14px;line-height:17px;letter-spacing:1.6px;text-transform:uppercase;color:var(--tinte2);font-weight:700;margin-bottom:10px}
+.karte{background:var(--flaeche);border:1px solid var(--linie);border-left:6px solid var(--gut);border-radius:12px;height:138px;margin-bottom:13px;padding:14px 22px 12px 20px;display:-webkit-flex;display:flex;cursor:pointer}
+.karte .haupt{-webkit-flex:1;flex:1;min-width:0}
+.karte .projekt{font-size:31px;line-height:38px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .karte .projekt.lang{font-size:25px}
+.karte .name{font-size:18px;color:var(--tinte2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.karte .grund{font-size:20px;color:var(--gut);font-weight:600;margin-top:13px}
+.karte.warn{border-left-color:var(--warn)} .karte.warn .grund{color:var(--warn)}
+.karte.getippt{background:#122236;border-color:#2b5a8c;border-left-color:var(--blau)} .karte.getippt .grund{color:var(--blau)}
+.karte .seite{text-align:right;width:112px;-webkit-flex:none;flex:none}
+.karte .seite .zahl{font-size:42px;line-height:44px} .karte .seite small{font-size:15px;color:var(--tinte2);display:block}
+.karte .seite .ort{margin-top:18px;color:var(--tinte3);font-size:14px}
+.ruhig{height:590px;height:calc(100vh - 178px);border:1px solid var(--linie);border-radius:12px;background:var(--flaeche);text-align:center;padding-top:232px;padding-top:calc(50vh - 152px)}
+.ruhig b{font-size:34px;display:block} .ruhig span{color:var(--tinte2);font-size:19px;display:block;margin-top:8px}
+.block{background:var(--flaeche);border:1px solid var(--linie);border-radius:12px;margin-bottom:16px;overflow:hidden}
+.zeile{height:64px;padding:0 16px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;border-top:1px solid var(--linie);cursor:pointer}
+.zeile:first-child{border-top:0}
+.punkt{width:12px;height:12px;border-radius:50%;margin-right:14px;-webkit-flex:none;flex:none;background:var(--blau)} .punkt.ruht{background:none;border:2px solid var(--tinte3)}
+.zeile .wer{-webkit-flex:1;flex:1;min-width:0}
+.zeile .wer b{display:block;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .zeile .wer span{display:block;font-size:14px;color:var(--tinte2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zeile .zahl{font-size:19px;color:var(--tinte2);margin-left:10px;white-space:nowrap}
+/* Zusätze zum Entwurf: Antippen, fehlende Zeit, Störung */
+.karte,.zeile{-webkit-tap-highlight-color:rgba(0,0,0,0);touch-action:manipulation}
+.zeile.getippt{background:#122236}
+.karte .seite .zahl.wort{font-size:30px}
+/* Fertig, gesehen, noch ohne Antwort */
+.zeile.offen{height:82px;border-right:6px solid var(--gut);padding-right:10px} .punkt.offen{background:var(--gut)}
+.zeile .wer em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-style:normal;font-size:14px;color:var(--gut);font-weight:600;margin-top:2px}
+/* Passen die Karten oder Zeilen nicht in die Höhe: flacher (auf dem iPad ab fünf, sechs passen), danach schieben */
+.flach .karte{height:90px;margin-bottom:11px;padding:7px 20px 0 18px}
+.flach .karte .projekt{font-size:24px;line-height:29px} .flach .karte .projekt.lang{font-size:21px}
+.flach .karte .name{font-size:15px;line-height:18px} .flach .karte .grund{font-size:17px;line-height:21px;margin-top:4px}
+.flach .karte .seite .zahl{font-size:31px;line-height:31px} .flach .karte .seite .zahl.wort{font-size:23px}
+.flach .karte .seite small{font-size:13px;line-height:15px} .flach .karte .seite .ort{font-size:13px;line-height:16px;margin-top:8px}
+.flach .block{margin-bottom:12px} .flach .zeile{height:50px} .flach .zeile.offen{height:66px}
+.flach .zeile .wer b{font-size:17px;line-height:20px} .flach .zeile .wer span{font-size:13px;line-height:16px}
+.flach .zeile .wer em{font-size:13px;line-height:15px;margin-top:1px} .flach .zeile .zahl{font-size:17px}
+/* Worum es geht, wörtlich */
+.karte .satz{font-size:17px;line-height:22px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.karte.mitsatz{padding-top:9px} .karte.mitsatz .grund{margin-top:4px} .karte.mitsatz .seite{padding-top:5px}
+.flach .karte.mitsatz{padding-top:7px} .flach .karte.mitsatz .seite{padding-top:0} .flach .karte.mitsatz .grund{display:none}
+.flach .karte .satz{font-size:17px;line-height:21px;margin-top:4px;color:var(--gut);font-weight:600} .flach .karte.warn .satz{color:var(--warn)} .flach .karte.getippt .satz{color:var(--blau)}
+/* Claude oder Codex, vor dem Sitzungsnamen */
+.wz{font-style:normal;font-weight:700;margin-right:7px} .wz.claude{color:#2fd0ff} .wz.codex{color:#c8a4ff}
+/* Zugeklappte: eine flache Zeile unter der rechten Spalte */
+.zu{height:44px;padding:0 16px;margin-bottom:10px;border:1px solid var(--linie);border-radius:12px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;color:var(--tinte3);font-size:16px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:rgba(0,0,0,0);touch-action:manipulation}
+.zu span{-webkit-flex:1;flex:1} .zu i{font-style:normal}
+/* Zahnrad, nur am Mac */
+.rad{width:26px;height:26px;margin-left:18px;color:var(--tinte3);cursor:pointer;-webkit-flex:none;flex:none} .rad:hover{color:var(--tinte)}
+.kopf h1.fehler{font-size:24px;line-height:30px;max-height:60px;overflow:hidden;letter-spacing:0;word-wrap:break-word}
+/* iPhone quer: wenig Höhe, flacher Kopf */
+@media (max-height:480px) and (min-width:600px){
+  #ipad{padding:10px 14px} .kopf{height:46px;margin-bottom:8px} .zeichen{width:42px;height:42px;border-radius:9px;margin-right:12px} .zeichen .zahl{font-size:28px}
+  .kopf h1{font-size:22px} .kopf p{font-size:13px;margin-top:1px} .uhr{font-size:36px} .kopf h1.fehler{font-size:17px;line-height:20px;max-height:40px}
+  .links,.rechts{height:calc(100vh - 74px);height:calc(100dvh - 74px)} .ruhig{height:auto;padding:40px 10px} .ruhig b{font-size:24px} .ruhig span{font-size:15px}
+}
+/* iPhone hochkant: eine Spalte, die ganze Seite schiebt */
+@media (max-width:599px){
+  #ipad{padding:14px 12px;overflow-y:auto;-webkit-overflow-scrolling:touch} .kopf{height:auto;min-height:50px;margin-bottom:16px}
+  .zeichen{width:46px;height:46px;border-radius:10px;margin-right:12px;-webkit-flex:none;flex:none} .zeichen .zahl{font-size:30px}
+  .kopf h1{font-size:21px;line-height:24px} .kopf p{font-size:14px} .uhr{font-size:34px;margin-left:10px} .kopf h1.fehler{font-size:17px;line-height:21px;max-height:none}
+  .mitte{display:block} .links,.rechts{height:auto;overflow:visible;margin-right:0} .links{margin-bottom:20px} .ruhig{height:auto;padding:44px 12px} .ruhig b{font-size:23px} .ruhig span{font-size:16px}
+  .karte{padding-left:16px;padding-right:14px} .karte .projekt{font-size:27px} .karte .projekt.lang{font-size:21px} .karte .seite{width:84px} .karte .seite .zahl{font-size:36px}
+}
+</style>
+</head>
+<body>
+<div id="ipad"><div class="kopf" id="kopf"></div><div class="mitte"><div class="links" id="links"></div><div class="rechts" id="rechts"></div></div></div>
+<script>
+(function(){
+var TEXTE=/^en/.test(document.documentElement.lang)?{
+  dran:'Your turn', arbeitet:'Working', ruht:'Idle',
+  wartenEine:'Session waiting for you', wartenViele:'Sessions waiting for you',
+  ruhig:'All quiet', keine:'No session is waiting for you',
+  laeuftNichts:'Nothing is running.', arbeitetEine:'One is still working.', arbeitenViele:'{n} are still working.',
+  zahlwoerter:['Zero','One','Two','Three','Four','Five','Six','Seven','Eight','Nine','Ten','Eleven','Twelve'],
+  freigabe:'Needs your approval', antwort:'Waiting for your reply', fehler:'Stopped with an error', fertig:'Done', offen:'Done, not answered yet',
+  weitereEine:'1 more session', weitereViele:'{n} more sessions',
+  angetippt:'Tapped', letzterTon:'Last chime: ', uhr:'', stoerung:'!',
+  gerade:'now', min:' min', std:' h', tageKurz:' days',
+  einstellungen:'Settings',
+  minute:'minute', minuten:'minutes', stunde:'hour', stunden:'hours', tage:'days'
+}:{
+  dran:'Sie sind dran', arbeitet:'Arbeitet', ruht:'Ruht',
+  wartenEine:'Sitzung wartet auf Sie', wartenViele:'Sitzungen warten auf Sie',
+  ruhig:'Alles ruhig', keine:'Keine Sitzung wartet auf Sie',
+  laeuftNichts:'Es läuft nichts.', arbeitetEine:'Eine arbeitet noch.', arbeitenViele:'{n} arbeiten noch.',
+  zahlwoerter:['Null','Eine','Zwei','Drei','Vier','Fünf','Sechs','Sieben','Acht','Neun','Zehn','Elf','Zwölf'],
+  freigabe:'Möchte eine Freigabe', antwort:'Wartet auf Ihre Antwort', fehler:'Mit Fehler abgebrochen', fertig:'Ist fertig', offen:'Fertig, noch ohne Antwort',
+  weitereEine:'1 weitere Sitzung', weitereViele:'{n} weitere Sitzungen',
+  angetippt:'Angetippt', letzterTon:'Letzter Ton: ', uhr:' Uhr', stoerung:'!',
+  gerade:'gerade', min:' Min.', std:' Std.', tageKurz:' Tage',
+  einstellungen:'Einstellungen',
+  minute:'Minute', minuten:'Minuten', stunde:'Stunde', stunden:'Stunden', tage:'Tage'
+};
+var RAD='<svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" fill-rule="evenodd" d="M19.4 10.2L22.3 10.2L22.3 13.8L19.4 13.8L18.5 15.9L20.5 18.0L18.0 20.5L15.9 18.5L13.8 19.4L13.8 22.3L10.2 22.3L10.2 19.4L8.1 18.5L6.0 20.5L3.5 18.0L5.5 15.9L4.6 13.8L1.7 13.8L1.7 10.2L4.6 10.2L5.5 8.1L3.5 6.0L6.0 3.5L8.1 5.5L10.2 4.6L10.2 1.7L13.8 1.7L13.8 4.6L15.9 5.5L18.0 3.5L20.5 6.0L18.5 8.1ZM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/></svg>';
+var stand=null, gemalt={}, tipps={}, finger=0, ruheAb=0, timer=null, aufgeklappt=false;
+
+function jetzt(){return new Date().getTime();}
+function id(n){return document.getElementById(n);}
+function el(art,klasse,text,kinder){
+  var e=document.createElement(art),i;
+  if(klasse)e.className=klasse;
+  if(text!==undefined&&text!==null&&text!=='')e.textContent=text;
+  for(i=0;kinder&&i<kinder.length;i++)if(kinder[i])e.appendChild(kinder[i]);
+  return e;
+}
+
+/* Dauer als {z,kurz,wort}; null, wenn seit fehlt */
+function dauer(zeit,seit){
+  if(typeof seit!=='number'||typeof zeit!=='number')return null;
+  var m=Math.max(0,Math.floor((zeit-seit)/60)),h=Math.floor(m/60),t=Math.floor(h/24);
+  if(m<1)return {z:TEXTE.gerade,kurz:TEXTE.gerade,wort:''};
+  if(m<60)return {z:m,kurz:m+TEXTE.min,wort:m===1?TEXTE.minute:TEXTE.minuten};
+  if(h<48)return {z:h,kurz:h+TEXTE.std,wort:h===1?TEXTE.stunde:TEXTE.stunden};
+  return {z:t,kurz:t+TEXTE.tageKurz,wort:TEXTE.tage};
+}
+
+/* Aus dem Zustand genau das, was zu sehen ist */
+function bild(z){
+  var alle=z.sitzungen||[],dran=[],arbeit=[],ruht=[],zu=[],gelb=false,i,s,d,n,w,kopf,links;
+  var uhr=z.uhr||'';
+  if(z.fehler)return {kopf:{art:'warn',zahl:TEXTE.stoerung,titel:String(z.fehler),stoerung:true,uhr:uhr},links:null,rechts:[]};
+  for(i=0;i<alle.length;i++){
+    s=alle[i];d=dauer(z.zeit,s.seit);
+    if(tipps[s.id]&&jetzt()-tipps[s.id]>=3000)delete tipps[s.id];
+    var t=!!(s.getippt||tipps[s.id]);
+    w=s.werkzeug||'';
+    if(s.zugeklappt){
+      zu.push({id:s.id,p:s.projekt||'',n:s.name||'',w:w,z:d?d.kurz:'',tipp:t,offen:false});
+    }else if(s.gruppe==='dran'){
+      if(s.grund!=='fertig')gelb=true;
+      dran.push({id:s.id,p:s.projekt||'',n:s.name||'',w:w,g:TEXTE[s.grund]||'',warn:s.grund!=='fertig',s:s.satz||'',d:d,ort:s.ort||'',tipp:t});
+    }else (s.gruppe==='arbeitet'?arbeit:ruht).push({id:s.id,p:s.projekt||'',n:s.name||'',w:w,z:d?d.kurz:'',tipp:t,offen:!!s.offen});
+  }
+  n=dran.length;
+  kopf={art:n?(gelb?'warn':'gut'):'still',zahl:n,titel:n?(n===1?TEXTE.wartenEine:TEXTE.wartenViele):TEXTE.ruhig,
+    ton:z.ton?{p:z.ton.projekt||'',rest:(z.ton.name?' · '+z.ton.name:'')+(z.ton.uhr?', '+z.ton.uhr+TEXTE.uhr:'')}:null,uhr:uhr};
+  i=arbeit.length;
+  links={karten:dran,unter:i===0?TEXTE.laeuftNichts:i===1?TEXTE.arbeitetEine:TEXTE.arbeitenViele.replace('{n}',TEXTE.zahlwoerter[i]||i)};
+  return {kopf:kopf,links:links,rechts:[{titel:TEXTE.arbeitet,ruht:false,zeilen:arbeit},{titel:TEXTE.ruht,ruht:true,zeilen:ruht},{weitere:true,auf:aufgeklappt,ruht:true,zeilen:zu}]};
+}
+
+function melde(n){var w=window.webkit;if(w&&w.messageHandlers&&w.messageHandlers.connector)w.messageHandlers.connector.postMessage(n);}
+function tippbar(e,sid,grund){
+  e.setAttribute('data-id',sid);
+  e.addEventListener('click',function(){
+    if((' '+e.className+' ').indexOf(' getippt ')<0)e.className+=' getippt';
+    if(grund)grund.textContent=TEXTE.angetippt;
+    tipps[sid]=jetzt();
+    gemalt.links=gemalt.rechts=null; /* Anzeige weicht vom Gemerkten ab */
+    melde({art:'tipp',id:sid});
+  },false);
+  return e;
+}
+
+/* Zeile mit dem Sitzungsnamen, davor das Werkzeug, falls bekannt */
+function namen(art,klasse,werkzeug,name){
+  var e=el(art,klasse,'',[werkzeug?el('i','wz '+werkzeug.toLowerCase(),werkzeug):null]);
+  e.appendChild(document.createTextNode(name));
+  return e;
+}
+
+function maleKopf(k){
+  var p=null,text;
+  if(k.ton){p=el('p','',TEXTE.letzterTon);p.appendChild(el('b','',k.ton.p));p.appendChild(document.createTextNode(k.ton.rest));}
+  text=el('div','text','',[el('h1',k.stoerung?'warn fehler':k.art,k.titel),p]);
+  return [el('div','zeichen '+k.art,'',[el('span','zahl',String(k.zahl))]),text,el('div','uhr',k.uhr),window.mac?rad():null];
+}
+function rad(){
+  var e=el('div','rad');e.title=TEXTE.einstellungen;
+  e.innerHTML=RAD;
+  e.addEventListener('click',function(){melde({art:'einstellungen'});},false);
+  return e;
+}
+function karte(k){
+  var grund=el('div','grund',k.tipp?TEXTE.angetippt:k.g),seite=[];
+  if(k.d){
+    seite.push(el('div','zahl'+(k.d.wort?'':' wort'),String(k.d.z)));
+    seite.push(el('small','',k.d.wort||'\u00a0'));
+  }
+  seite.push(el('div','ort',k.ort));
+  var satz=k.s&&!k.tipp?el('div','satz',k.s):null;
+  if(satz)satz.title=k.s;
+  return tippbar(el('div','karte'+(satz?' mitsatz':'')+(k.warn?' warn':'')+(k.tipp?' getippt':''),'',[
+    el('div','haupt','',[el('div','projekt'+(k.p.length>20?' lang':''),k.p),namen('div','name',k.w,k.n),grund,satz]),
+    el('div','seite','',seite)]),k.id,grund);
+}
+function maleLinks(l){
+  if(!l)return [];
+  var a=[el('h2','',TEXTE.dran)],i;
+  if(!l.karten.length)a.push(el('div','ruhig','',[el('b','',TEXTE.keine),el('span','',l.unter)]));
+  for(i=0;i<l.karten.length;i++)a.push(karte(l.karten[i]));
+  return a;
+}
+function klappe(g){
+  var n=g.zeilen.length;
+  var e=el('div','zu','',[el('span','',n===1?TEXTE.weitereEine:TEXTE.weitereViele.replace('{n}',n)),el('i','',g.auf?'\u25BE\uFE0E':'\u25B8\uFE0E')]);
+  /* Der Finger ist schon wieder oben: nicht auf die Ruhe nach dem Antippen warten */
+  e.addEventListener('click',function(){
+    var r=id(window.innerWidth<600?'ipad':'rechts');
+    aufgeklappt=!aufgeklappt;ruheAb=0;male();
+    /* Bei voller Spalte lägen die Namen sonst unter dem Rand */
+    if(aufgeklappt)r.scrollTop+=document.querySelector('.zu').getBoundingClientRect().top-r.getBoundingClientRect().top;
+  },false);
+  return e;
+}
+function maleRechts(gruppen){
+  var a=[],i,j,g,l,zeilen;
+  for(i=0;i<gruppen.length;i++){
+    g=gruppen[i];if(!g.zeilen.length)continue;
+    a.push(g.weitere?klappe(g):el('h2','',g.titel));
+    if(g.weitere&&!g.auf)continue;
+    zeilen=[];
+    for(j=0;j<g.zeilen.length;j++){
+      l=g.zeilen[j];
+      zeilen.push(tippbar(el('div','zeile'+(l.offen?' offen':'')+(l.tipp?' getippt':''),'',[el('i','punkt'+(l.offen?' offen':g.ruht?' ruht':'')),
+        el('div','wer','',[el('b','',l.p),namen('span','',l.w,l.n),l.offen?el('em','',TEXTE.offen):null]),el('div','zahl',l.z)]),l.id,null));
+    }
+    a.push(el('div','block','',zeilen));
+  }
+  return a;
+}
+
+/* Höhe der rechten Spalte bei normalen Zeilen */
+function hoehe(gruppen){
+  var h=0,i,j,g;
+  for(i=0;i<gruppen.length;i++){
+    g=gruppen[i];if(!g.zeilen.length)continue;
+    if(g.weitere){h+=54;if(!g.auf)continue;h+=18;}else h+=45;
+    for(j=0;j<g.zeilen.length;j++)h+=g.zeilen[j].offen?82:64;
+  }
+  return h;
+}
+/* Nur den Teil neu zeichnen, an dem sich etwas geändert hat; Schiebestellung bleibt */
+function setze(teil,daten,bauen,flach){
+  var neu=(flach?'flach ':'')+JSON.stringify(daten);
+  if(gemalt[teil]===neu)return;
+  var box=id(teil),oben=box.scrollTop,kinder=bauen(daten),i;
+  box.className=teil+(flach?' flach':'');
+  box.textContent='';
+  for(i=0;i<kinder.length;i++)if(kinder[i])box.appendChild(kinder[i]);
+  box.scrollTop=oben;
+  gemalt[teil]=neu;
+}
+function spaeter(){if(!timer)timer=setTimeout(function(){timer=null;male();},200);}
+function male(){
+  if(!stand)return;
+  var b=bild(stand);
+  setze('kopf',b.kopf,maleKopf);
+  /* Solange ein Finger liegt oder eine Spalte schiebt, die Spalten in Ruhe lassen */
+  if(jetzt()<ruheAb||(finger&&jetzt()-finger<15000)){spaeter();return;}
+  /* In einer Spalte (iPhone hochkant) sind die Kästen so hoch wie ihr Inhalt, dort zählt das Fenster */
+  var schmal=window.innerWidth<600;
+  setze('links',b.links,maleLinks,b.links&&27+151*b.links.karten.length>(schmal?window.innerHeight-80:id('links').clientHeight));
+  setze('rechts',b.rechts,maleRechts,!schmal&&hoehe(b.rechts)>id('rechts').clientHeight);
+}
+
+function los(e){if(!e.touches||!e.touches.length){finger=0;ruheAb=jetzt()+400;}}
+function schiebt(){ruheAb=Math.max(ruheAb,jetzt()+300);}
+document.addEventListener('touchstart',function(){finger=jetzt();},false);
+document.addEventListener('touchend',los,false);
+document.addEventListener('touchcancel',los,false);
+id('ipad').addEventListener('scroll',schiebt,false);
+id('links').addEventListener('scroll',schiebt,false);
+id('rechts').addEventListener('scroll',schiebt,false);
+
+window.addEventListener('resize',male,false);
+document.addEventListener('contextmenu',function(e){
+  e.preventDefault();
+  for(var n=e.target;n&&n.getAttribute;n=n.parentNode)if(n.getAttribute('data-id')){melde({art:'menue',id:n.getAttribute('data-id')});return;}
+},false);
+window.show=function(z){
+  if(typeof z==='string'){try{z=JSON.parse(z);}catch(e){return;}}
+  if(!z||typeof z!=='object')return;
+  stand=z;male();
+};
+})();
+</script>
+</body>
+</html>

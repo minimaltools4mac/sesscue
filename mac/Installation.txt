@@ -1,0 +1,145 @@
+==================================================
+ SessCue — Installation (English / Deutsch)
+==================================================
+
+ENGLISH
+
+SessCue shows you which of your Claude and Codex sessions is waiting
+for you. Click its card, and the right window comes to the front.
+
+WILL IT RUN ON MY MAC?
+   Click the Apple logo in the top left corner of your screen, then
+   "About This Mac". Next to "Chip" it must say "Apple", for example
+   "Apple M2". Next to "macOS" the number must be 26 or higher. You
+   also need Claude Code.
+
+1. DRAG IT TO "APPLICATIONS"
+   In the window where you found this text, drag "SessCue" onto the
+   "Applications" folder with the mouse. Then close the window.
+
+2. OPEN IT FOR THE FIRST TIME
+   The first time, your Mac blocks the app. It says that Apple could
+   not verify that it is free of malware (harmful software). Apple
+   hasn't found anything bad; it simply hasn't checked this app. We
+   have not sent it in, because that costs money and SessCue is a
+   free spare-time project.
+   So click the blue face at the bottom of your screen (the Finder),
+   then "Applications" in the list on the left, and double-click
+   SessCue. In the message, click "Done", not the blue button "Move
+   to Trash" (or "Move to Bin").
+
+3. CHOOSE "OPEN ANYWAY"
+   Click the Apple logo in the top left corner, then "System
+   Settings", then "Privacy & Security" on the left. Scroll all the
+   way down. Click "Open Anyway" next to SessCue. Another warning
+   with the same meaning appears: click "Open Anyway" there too,
+   again not the blue button.
+   If your Mac asks for a password, it is the one you use to log in
+   to your Mac. If you don't see the button, open SessCue once more
+   as in step 2 and look again.
+   The board now opens.
+
+4. CONNECT CLAUDE CODE
+   Click the gear in the top right corner of the board. At the very
+   bottom, click "Connect" next to "Claude Code". It now says "Set
+   up, no events yet". That's how it should be.
+
+5. CONNECT CODEX (only if you use it)
+   In the same window, click "Connect" next to "Codex". If Codex is
+   running in the terminal, quit it and start it again. It tells you
+   that there are new "hooks" to review. They come from SessCue.
+   Choose "Trust all and continue". Also quit and reopen the ChatGPT
+   app.
+
+You are done. As soon as a session is finished, you hear a sound, and
+its card is on the left under "Your turn".
+
+IF SOMETHING GOES WRONG
+   - You can't find SessCue: double-click it in the "Applications"
+     folder. If nothing happens, double-click it again.
+   - "SessCue is damaged": move SessCue and SessCue.dmg to the Trash,
+     then download the app again.
+
+REMOVE SESSCUE
+   a) Open SessCue, click the gear, then "Disconnect" next to "Claude
+      Code" and "Codex". Do this first.
+   b) Click the SessCue symbol at the very top of your screen, near the
+      clock. If there is a check mark next to "Open at Login", click
+      it. Open the menu again and click "Quit".
+   c) Drag SessCue from the "Applications" folder to the Trash.
+
+More help: https://github.com/minimaltools4mac/sesscue
+
+
+--------------------------------------------------
+DEUTSCH
+
+SessCue zeigt, welche Ihrer Claude- und Codex-Sitzungen auf Sie
+wartet. Sie klicken auf die Karte, und das richtige Fenster kommt nach
+vorn.
+
+LÄUFT DAS AUF MEINEM MAC?
+   Klicken Sie oben links am Bildschirm auf den Apfel und dann auf
+   "Über diesen Mac". Neben "Chip" muss "Apple" stehen, zum Beispiel
+   "Apple M2". Neben "macOS" muss die Zahl 26 oder höher sein.
+   Außerdem brauchen Sie Claude Code.
+
+1. IN DEN ORDNER "PROGRAMME" ZIEHEN
+   Ziehen Sie in dem Fenster, in dem Sie diesen Text gefunden haben,
+   "SessCue" mit der Maus auf den Ordner "Applications". So heißt hier
+   der Ordner "Programme". Schließen Sie danach das Fenster.
+
+2. ZUM ERSTEN MAL ÖFFNEN
+   Beim ersten Mal hält Ihr Mac die App an. Er meldet, Apple habe
+   nicht überprüfen können, ob sie frei von Schadsoftware ist. Apple
+   hat nichts Schlechtes gefunden, sondern die App gar nicht geprüft:
+   Wir haben sie nicht eingereicht, weil das Geld kostet und SessCue
+   ein kostenloses Freizeitprojekt ist.
+   Klicken Sie also unten am Bildschirm auf das blaue Gesicht (den
+   Finder), dann links in der Liste auf "Programme" und doppelt auf
+   SessCue. Klicken Sie in der Meldung auf "Fertig", nicht auf den
+   blauen Knopf "In den Papierkorb legen".
+
+3. "DENNOCH ÖFFNEN" WÄHLEN
+   Klicken Sie oben links auf den Apfel, dann auf
+   "Systemeinstellungen" und dort links auf "Datenschutz &
+   Sicherheit". Scrollen Sie ganz nach unten. Klicken Sie bei SessCue
+   auf "Dennoch öffnen". Es kommt noch einmal eine Warnung mit
+   derselben Bedeutung: Klicken Sie auch dort auf "Dennoch öffnen",
+   wieder nicht auf den blauen Knopf.
+   Fragt Ihr Mac nach einem Passwort, ist es das, mit dem Sie sich an
+   Ihrem Mac anmelden. Fehlt der Knopf, öffnen Sie SessCue noch einmal
+   wie in Schritt 2 und sehen Sie wieder nach.
+   Jetzt öffnet sich die Tafel.
+
+4. CLAUDE CODE VERBINDEN
+   Klicken Sie oben rechts auf der Tafel auf das Zahnrad. Klicken Sie
+   ganz unten neben "Claude Code" auf "Verbinden". Daneben steht jetzt
+   "Eingetragen, noch keine Meldung". Das ist richtig so.
+
+5. CODEX VERBINDEN (nur, wenn Sie es benutzen)
+   Klicken Sie in demselben Fenster neben "Codex" auf "Verbinden".
+   Läuft Codex im Terminal, beenden Sie es und starten es neu. Es
+   sagt, dass es neue "Hooks" zu prüfen gibt. Sie stammen von SessCue.
+   Wählen Sie "Trust all and continue" ("Allen vertrauen und weiter").
+   Beenden Sie auch die ChatGPT-App einmal und öffnen Sie sie wieder.
+
+Fertig. Sobald eine Sitzung fertig ist, klingelt es, und ihre Karte
+steht links unter "Sie sind dran".
+
+WENN ETWAS NICHT KLAPPT
+   - Sie finden SessCue nicht: Klicken Sie im Ordner "Programme"
+     doppelt darauf. Passiert nichts, klicken Sie noch einmal doppelt.
+   - "SessCue ist beschädigt": Legen Sie SessCue und SessCue.dmg in den
+     Papierkorb und laden Sie die App noch einmal herunter.
+
+SESSCUE ENTFERNEN
+   a) Öffnen Sie SessCue, klicken Sie auf das Zahnrad und dann neben
+      "Claude Code" und "Codex" auf "Trennen". Tun Sie das zuerst.
+   b) Klicken Sie ganz oben am Bildschirm, bei der Uhr, auf das Symbol
+      von SessCue. Steht vor "Bei der Anmeldung starten" ein Haken,
+      klicken Sie darauf. Öffnen Sie das Menü noch einmal und klicken
+      Sie auf "Beenden".
+   c) Ziehen Sie SessCue aus dem Ordner "Programme" in den Papierkorb.
+
+Mehr Hilfe: https://github.com/minimaltools4mac/sesscue
