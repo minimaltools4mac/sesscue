@@ -9,7 +9,8 @@ final class Geraet: Anzeige {
     // Hauptwarteschlange
     private weak var quelle: Geraete?
     private(set) var name = t("Gerät", "Device"), lage = Lage.verbindet
-    private var schreibLauf = 0
+    private var schreibLauf = 0, nimmtProfil = false                    // neuer Weg: Das Startsymbol kommt als Profil
+    private(set) var unerprobt: String?                                 // Systemversion, solange sie an keinem echten Gerät erprobt ist: Das Menü sagt es dazu
 
     // Zwischen beiden
     private let sperre = NSLock()
@@ -17,7 +18,7 @@ final class Geraet: Anzeige {
     private var wecker: [Int32] = [-1, -1]
 
     // Eigener Thread
-    private let nummer: Int, serie: String, startseite: String
+    private let nummer: Int, serie: String, startseite: String, symbolbild: Data
     private var alt = false, stummAufgelegt = 0, zuletzt = Lage.verbindet
     private var rohr: Rohr?, inspektor = Inspektor(alt: false), programme = Programme()
     private var seite: Seite?, nr = 0
@@ -27,8 +28,8 @@ final class Geraet: Anzeige {
     private var schreibt: (lauf: Int, gut: Bool, fertig: (Bool) -> Void)?
     private var erklaert: [String: Set<Int>] = [:], anleitungen: [Int: Seite] = [:]     // leere Seiten mit der Anleitung; Frage-Nummer → Seite
 
-    init(_ nummer: Int, serie: String, startseite: String, quelle: Geraete) {
-        self.nummer = nummer; self.serie = serie; self.quelle = quelle
+    init(_ nummer: Int, serie: String, startseite: String, symbolbild: Data, quelle: Geraete) {
+        self.nummer = nummer; self.serie = serie; self.symbolbild = symbolbild; self.quelle = quelle
         self.startseite = "data:text/html;charset=utf-8;base64," + Data(startseite.utf8).base64EncodedString()
         pipe(&wecker); for w in wecker { _ = fcntl(w, F_SETFL, O_NONBLOCK) }
     }
@@ -65,6 +66,17 @@ final class Geraet: Anzeige {
         }
     }
 
+    /// Schickt das Startsymbol; nil, solange das nicht geht. Eigener Thread und eigene Verbindung: Der Web-Inspektor läuft daneben weiter.
+    var sendeSymbol: Geraete.Sendeaktion? {
+        guard nimmtProfil, [.wartetAufSeite, .zeigt].contains(lage) else { return nil }
+        return { [nummer, serie, symbolbild] fertig in
+            Thread.detachNewThread {
+                let gut = (try? Profil.schicke(nummer, serie: serie, bild: symbolbild)) != nil
+                DispatchQueue.main.async { fertig(gut) }
+            }
+        }
+    }
+
     private func auftrag(_ a: @escaping () throws -> Void) { sperre.withLock { if !abgesteckt { auftraege.append(a) } }; wecke() }
     private func wecke() { _ = write(wecker[1], "1", 1) }
 
@@ -83,15 +95,29 @@ final class Geraet: Anzeige {
         }
     }
 
+    /// Welche Sprechweise für eine Systemversion gilt und ob sie dort an einem echten Gerät erprobt ist; nil, wenn die Version nicht lesbar ist.
+    /// Bis iOS 10 steckt jede Nachricht in einem Umschlag (alter Weg, wie iOS 9), ab iOS 11 nicht mehr (neuer Weg, wie iOS 16).
+    /// iOS 11 bis 12.1 bräuchten eine Mischform, die es hier nicht gibt: Dort scheitert der Versuch vermutlich, und das Menü sagt, dass das System nicht erprobt ist.
+    static func sprechweise(_ version: String) -> (alt: Bool, erprobt: Bool)? {
+        guard let haupt = Int(version.prefix { $0 != "." }) else { return nil }
+        return (haupt < 11, [9, 16, 17, 26].contains(haupt))
+    }
+
     private func verbinde() throws {
         let anmeldung = try Lockdown(nummer)
         let version = try anmeldung.wert("ProductVersion") ?? "?"
+        let weg = Self.sprechweise(version)
+        DispatchQueue.main.async { [self] in
+            nimmtProfil = weg?.alt == false
+            let u = weg?.erprobt == false ? version : nil
+            if unerprobt != u { unerprobt = u; quelle?.neueLage() }     // gleich melden: Gerade wenn der Versuch hängen bleibt, muss der Hinweis da sein
+        }
         if let n = try anmeldung.wert("DeviceName") { DispatchQueue.main.async { [self] in if name != n { name = n; quelle?.neueLage() } } }
-        guard let haupt = Int(version.prefix { $0 != "." }), [9, 16, 17].contains(haupt) else { return setze(.nichtErprobt(version)) }
+        guard let weg else { return setze(.nichtErprobt(version)) }
         guard let paar = try Usbmuxd.kopplung(serie) else { throw Fehler.keineKopplung }
         do { try anmeldung.sitzung(paar) } catch Fehler.abgelehnt(let f) where f != "PasswordProtected" { throw Fehler.keineKopplung }
         if zuletzt == .vertrautNicht { setze(.verbindet) }
-        alt = haupt == 9; inspektor = Inspektor(alt: alt)
+        alt = weg.alt; inspektor = Inspektor(alt: alt)
         let (r, verschluesselt) = try anmeldung.dienst("com.apple.webinspector")
         var stumm = true
         do {
@@ -141,13 +167,24 @@ final class Geraet: Anzeige {
         switch n.art {
         case "_rpc_applicationDisconnected:":                          // z. B. Home-Taste bei iOS 9
             programme.entferne(programm); gemieden[programm] = nil
-            if seite?.programm == programm { vergiss() }
+            if seite?.programm == programm { vergiss(); if !alt { for p in zielprogramme { try frageSeiten(p) } } }
         case "_rpc_applicationSentListing:": try seitenliste(programm, n.inhalt["WIRListingKey"] as? [String: Any] ?? [:])
         case "_rpc_applicationSentData:":
             if let d = n.inhalt["WIRMessageDataKey"] as? Data { try hoere(d, fuer: n.inhalt["WIRDestinationKey"] as? String) }
         default:
-            for p in programme.merke(n, zu: Programme.safari) + (alt ? programme.merke(n, zu: Programme.symbol) : []) { try frageSeiten(p) }
+            let gemeldet = programme.merke(n, zu: Programme.safari) + programme.merke(n, zu: alt ? Programme.symbol : Programme.vollbild)
+            // Neuer Weg: Meldet sich ein Zielprogramm, alle fragen. Sonst bliebe die Tafel im verlassenen Fenster, wenn sich das neue vor dem alten meldet
+            for p in alt || gemeldet.isEmpty ? gemeldet : zielprogramme { try frageSeiten(p) }
         }
+    }
+
+    private var zielprogramme: [String] { programme.alle(Programme.safari) + programme.alle(Programme.vollbild) }
+
+    /// Darf eine andere Zielseite die Tafel übernehmen? Im selben Programm die jüngere Seite. Über Programme hinweg (Safari-Tab und Vollbild-Symbol), wenn das neue
+    /// Programm vorn ist und das bisherige nicht: Die Tafel gehört dorthin, wo der Nutzer gerade hinsieht. Eine Seite, die schon länger nur wartet, darf auch sonst
+    /// abgelöst werden, nur nicht von einem Programm im Hintergrund, solange ihr eigenes vorn ist.
+    static func uebernimmt(selbesProgramm: Bool, juenger: Bool, wartetLange: Bool, neuesVorn: Bool, bisherigesVorn: Bool) -> Bool {
+        selbesProgramm ? juenger : (neuesVorn && !bisherigesVorn) || (wartetLange && !(bisherigesVorn && !neuesVorn))
     }
 
     private func frageSeiten(_ programm: String) throws { try sende("_rpc_forwardGetListing:", ["WIRApplicationIdentifierKey": programm]) }
@@ -158,10 +195,12 @@ final class Geraet: Anzeige {
         gemieden[programm]?.formIntersection(ziele)
         if let s = seite, s.programm == programm, !ziele.contains(s.nummer) {
             try verlasse(s)                                             // geschlossen oder zu einer anderen Adresse gewechselt
+            if !alt { for p in zielprogramme where p != programm { try frageSeiten(p) } }      // vielleicht ist die Adresse im anderen Programm noch offen
         }
         // Die jüngste leere Seite gilt: Wer die Adresse noch einmal öffnet, will sie dort sehen und nicht in einem Tab im Hintergrund
         guard let n = ziele.last(where: { gemieden[programm]?.contains($0) != true }) else { return }
-        if let s = seite, s.programm == programm ? n <= s.nummer : s.stand != .wartet || zeit() - s.seit < 6 { return }
+        if let s = seite, !Self.uebernimmt(selbesProgramm: s.programm == programm, juenger: n > s.nummer, wartetLange: s.stand == .wartet && zeit() - s.seit >= 6,
+                                           neuesVorn: !alt && programme.istVorn(programm), bisherigesVorn: !alt && programme.istVorn(s.programm)) { return }
         if let s = seite { try verlasse(s) }                            // abmelden, sonst ließe sie sich später nicht wieder einrichten
         let s = Seite(programm: programm, nummer: n)
         seite = s; try richteEin(s)
@@ -233,7 +272,7 @@ final class Geraet: Anzeige {
         offen = (try rechne(js, auf: s), zeit(), zweck)
     }
 
-    /// iOS 9: In eine leere Safari-Seite kommen von selbst die vier Schritte, mit denen das Startsymbol entsteht. Je Seite einmal, solange sie leer ist;
+    /// Alter Weg: In eine leere Safari-Seite kommen von selbst die vier Schritte, mit denen das Startsymbol entsteht. Je Seite einmal, solange sie leer ist;
     /// leere Fenster, die eine Webseite geöffnet oder schon gefüllt hat, bleiben unberührt.
     private func erklaere(_ programm: String, _ leere: [Int]) throws {
         erklaert[programm]?.formIntersection(leere)

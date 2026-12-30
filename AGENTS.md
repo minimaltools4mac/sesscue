@@ -9,7 +9,7 @@ language, in plain words: many are tinkerers, not programmers.
 |---|---|
 | `connector/` | **SessCue Connector**: puts one HTML page from the Mac on an old iPad or iPhone, through the charging cable only, and reports touches back. Swift, no dependencies. |
 | `mac/` | **SessCue**: shows which Claude or Codex session is waiting. One program that uses the Connector. |
-| `tafel/` | SessCue's page (`tafel.html`), the best example of a page that looks good from iOS 9 to 17. |
+| `tafel/` | SessCue's page (`tafel.html`), the best example of a page that looks good from iOS 9 to 26. |
 
 Two things people ask for:
 
@@ -211,28 +211,42 @@ Command Line Tools. Tell them how to remove it. Some actions make macOS ask for 
 
 ## Other iOS versions
 
-Tried on real devices: **iOS 9.3.6, iOS 16.1 and iPadOS 17.7**. For any other version the Connector says "not tested with system … yet" and does nothing on
-purpose. Adapting it is the interesting part, and it needs the person and the device at hand.
+Tried on real devices: **iOS 9.3.6, iOS 16.1, iPadOS 17.7 and iPadOS 26.7**. The Connector tries every other version too, and its menu adds a gray line under the
+device, "System 18.2 has not been tested yet" (with the device's version). If that attempt fails, adapting it is the interesting part, and it needs the person and the
+device at hand.
 
-There are two ways to talk to the Web Inspector. In the code, `alt` (German for "old") chooses between them, in `connector/Sources/Kabel/Geraet.swift`, `verbinde()`:
+There are two ways to talk to the Web Inspector. In the code, `alt` (German for "old") chooses between them: `Geraet.sprechweise(_:)` in
+`connector/Sources/Kabel/Geraet.swift`, called in `verbinde()`. A major version below 11 gets the old way, 11 and later the new one.
 
-| | `alt == true` (iOS 9) | `alt == false` (iOS 16, 17) |
+| | `alt == true` (up to iOS 10, tried: 9) | `alt == false` (from iOS 11, tried: 16, 17, 26) |
 |---|---|---|
 | Messages | wrapped in `WIRFinalMessageKey` / `WIRPartialMessageKey` | not wrapped |
 | Commands | sent directly | wrapped in `Target.sendMessageToTarget` |
-| Page it writes to | icon on the Home Screen, `data:text/html…` in `com.apple.webapp` | Safari tab with exactly `data:,sesscue` |
+| Page it writes to | icon on the Home Screen, `data:text/html…` in `com.apple.webapp` | exactly `data:,sesscue`, opened by the full-screen Home Screen icon or in a Safari tab |
 
-What other projects report and we have **not** tried: the first change came with iOS 11, the second with iOS 12.2. So iOS 10 is probably like iOS 9, iOS 13 to 15
-and 18 or later like iOS 16, and iOS 11 to 12.1 needs a mix. For a mix, or if the page has to be a different one, split `alt` into
+From iOS 11 on the icon's web clip has `FullScreen: true` (`Profil.swift`), so its page runs in `com.apple.SafariViewService` (`Programme.vollbild`), not in
+Safari. The check for the address is the same for both (`Programme.ziele`, `Seite.istUnsere`, `Seite.geprueft`). If both have the page open, the one in
+front takes over (`Geraet.uebernimmt`, `Programme.istVorn`, from `WIRIsApplicationActiveKey == 2`).
+
+What other projects report and we have **not** tried: the first change came with iOS 11, the second with iOS 12.2. So iOS 10 is probably like iOS 9, iOS 13 to 15,
+18 and anything after 26 like iOS 16 (26 itself is tried), and iOS 11 to 12.1 needs a mix. For a mix, or if the page has to be a different one, split `alt` into
 its three parts, one per row of the table (`Inspektor.verpacke`, `Geraet.befehl` and `rechne`, `Programme.ziele` with `Seite.istUnsere`).
 
-1. Add the major version to `[9, 16, 17]` in `verbinde()` and set `alt` accordingly. Build, quit the running Connector, start the new one.
-2. Which page can it use? Have the person type `data:,sesscue` into a new Safari tab. If a page with just the word "sesscue" appears, use that way. If not, try
-   the icon way of iOS 9 (`erklaere` in `Geraet.swift`, `Startseite.swift`).
-3. The Connector's menu shows how far it gets, in plain sentences: *connecting…* → *doesn't trust this Mac yet* → *turn on … Web Inspector* → *unlock, open
-   data:,sesscue…* → *showing the display*. It also asks for Web Inspector if the device hangs up twice before saying anything, which a wrong `alt` might cause as well.
-4. If it stops at "open data:,sesscue", print what `verarbeite` receives in `Geraet.swift`. A page list without your address means a wrong address, a list with it
-   but no answer means the wrong way of talking. From iOS 18 on, Safari's settings are under **Settings → Apps → Safari**.
+If the attempt fails:
+
+1. Look at `Geraet.sprechweise(_:)` (the rule: `haupt < 11` gives `alt`) and change `alt` for that version. Build, quit the running Connector, start the new one.
+   Once it works, add the major version to the list of tried versions there.
+2. Which page can it use? Have the person type `data:,sesscue` into a new Safari tab (the menu item **Send Start Icon…** is offered from iOS 11 on, once the device
+   trusts the Mac and Web Inspector is on; its icon opens the same address, in full screen on the versions tried). If a page with just the word "sesscue"
+   appears, use that way. If not, try the icon way of iOS 9 (`erklaere` in
+   `Geraet.swift`, `Startseite.swift`).
+3. The Connector's menu shows how far it gets, in plain sentences: *connecting…* → *doesn't trust this Mac yet* → *turn on Settings → Safari (iOS 18 or later:
+   Apps → Safari) → Advanced → Web Inspector* → *unlock and tap the “SessCue” icon (not there yet? “Send Start Icon…” or a new Safari tab with data:,sesscue)* →
+   *showing the display*. It also asks for Web Inspector if the device hangs up twice before saying anything, which a wrong `alt` might cause as well, although
+   Web Inspector is on. Very old systems (iOS 8 and earlier) may stay at *connecting…*.
+4. If it stops at "unlock and tap the “SessCue” icon …" although the page is open, print what `verarbeite` receives in `Geraet.swift`. A page list without your
+   address means a wrong address, a list with it but no answer means the wrong way of talking. This is what to expect from iOS 11 to 12.1, which needs the mix
+   described above.
 5. If it works, please tell us in an [issue](https://github.com/minimaltools4mac/sesscue/issues) which device and version it was. Ask the person first, and
    leave out names and serial numbers.
 
@@ -242,5 +256,6 @@ its three parts, one per row of the table (`Inspektor.verpacke`, `Geraet.befehl`
 - Names and comments in the code are German. Text for people exists in German and English: `t("deutsch", "english")`.
 - `connector/Sources/Naht` holds the seam between both halves, `Kabel` the cable and Web Inspector side, `Anschluss` the socket side.
 - **Don't loosen the check for the address** (`Seite.istUnsere`). A blank page such as `about:blank` inherits the origin of the website that opened it, which
-  could then read along. `data:,sesscue` always has an origin of its own.
+  could then read along. `data:,sesscue` always has an origin of its own. This holds for Safari and `com.apple.SafariViewService` alike; the latter also shows
+  web pages inside other apps.
 - Only one program at a time can talk to a page through the Web Inspector. If a second one holds it, the device stays at "Connecting to the Mac…".

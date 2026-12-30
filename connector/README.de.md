@@ -14,11 +14,18 @@ zeigen, siehe [Für Programmierer](#für-programmierer).
 | System auf dem Gerät | Ausprobiert mit | Start |
 |---|---|---|
 | **iOS 9** | iPad (3. Generation), iOS 9.3.6 | eigenes Symbol auf dem Home-Bildschirm, füllt den ganzen Bildschirm |
-| **iOS 16, iPadOS 16** | iPhone 8, iOS 16.1.2 | in Safari |
-| **iOS 17, iPadOS 17** | iPad (6. Generation), iPadOS 17.7.12 | in Safari |
+| **iOS 16, iPadOS 16** | iPhone 8, iOS 16.1.2 | eigenes Symbol auf dem Home-Bildschirm, füllt den ganzen Bildschirm |
+| **iOS 17, iPadOS 17** | iPad (6. Generation), iPadOS 17.7.12 | eigenes Symbol auf dem Home-Bildschirm, füllt den ganzen Bildschirm |
+| **iOS 26, iPadOS 26** | iPad Pro 11″ (1. Generation), iPadOS 26.7.5 | eigenes Symbol auf dem Home-Bildschirm, füllt den ganzen Bildschirm |
 
 Die Zahl finden Sie auf dem Gerät unter **Einstellungen** → **Allgemein** → **Info**, bei „Version“, „iOS-Version“ oder
-„iPadOS-Version“. Bei anderen Systemen sagt der Connector „noch nicht erprobt mit System …“ und tut nichts.
+„iPadOS-Version“.
+
+**Steht Ihr System nicht in der Tabelle, probiert der Connector es trotzdem:** vor Version 11 so wie bei iOS 9, ab Version 11 so wie bei iOS 16. Das Menü
+sagt es Ihnen ehrlich in einer grauen Zeile unter dem Gerät, zum Beispiel „System 18.2 ist noch nicht erprobt“. iOS und iPadOS 13 bis 15, 18 und neuere als 26 gehen
+vermutlich wie 16, 17 und 26, ausprobiert sind sie nicht. Bei iOS 11 bis 12.1 klappt es voraussichtlich nicht, iOS 10 und iOS 12.2 bis 12.5 sind ein
+Versuch, und mit iOS 8 und älter bleibt es womöglich bei „wird verbunden …“. Haben Sie so ein System ausprobiert, nennen Sie uns in einem
+[Issue](https://github.com/minimaltools4mac/sesscue/issues) Gerät und Version und ob es ging, ohne Namen und Seriennummern.
 
 Ihr Mac braucht einen Apple-Chip und macOS 26 oder höher, wie bei [SessCue](../README.de.md#läuft-das-auf-meinem-mac). Das Kabel muss Daten
 übertragen können. Manche billigen Kabel laden nur.
@@ -47,14 +54,24 @@ darauf. Im Menü steht zu jedem angesteckten Gerät, was als Nächstes zu tun is
    **Vertrauen** und geben den Code des Geräts ein. Fragt es nicht, öffnen Sie am Mac den Finder, klicken
    links in der Liste auf das Gerät und bestätigen dort und auf dem Gerät **Vertrauen**. Steht das Gerät nicht in der Liste, nehmen Sie ein anderes
    Kabel.
-2. **Web-Inspektor einschalten.** Tippen Sie auf dem Gerät auf **Einstellungen** → **Safari** → **Erweitert** und schalten Sie **Web-Inspektor**
-   ein. Auf manchen Geräten heißt der Schalter **Webinformationen**.
+2. **Web-Inspektor einschalten.** Tippen Sie auf dem Gerät auf **Einstellungen** → **Safari** → **Erweitert** (ab iOS 18: **Einstellungen** →
+   **Apps** → **Safari** → **Erweitert**) und schalten Sie **Web-Inspektor** ein. Auf manchen Geräten heißt der Schalter **Webinformationen**.
 3. **Nicht mehr von selbst sperren.** Tippen Sie auf **Einstellungen** → **Anzeige & Helligkeit** → **Automatische Sperre** → **Nie**. Merken
    Sie sich, was dort vorher eingestellt war. Bei iOS 9 steht **Automatische Sperre** unter **Allgemein**.
 
 ## Die Anzeige starten
 
-### iOS und iPadOS 16 oder 17
+### iOS und iPadOS 11 und neuer (erprobt: 16, 17 und 26)
+
+1. Klicken Sie am Mac oben auf das kleine iPad und dann unter Ihrem Gerät auf **Startsymbol schicken …**. Das Gerät steckt dabei am Kabel und ist
+   entsperrt. Der Mac schickt ihm ein Profil, also eine kleine Einstellungsdatei.
+2. Öffnen Sie auf dem Gerät die **Einstellungen** und tippen Sie oben auf **Profil geladen**, dann auf **Installieren**. Folgen Sie den Hinweisen auf
+   dem Gerät. Es meldet, dass das Profil nicht signiert ist, also ohne geprüften Absender. Es enthält nur das Symbol. Danach liegt auf dem
+   Home-Bildschirm das Symbol **SessCue**; ein schon vorhandenes wird ersetzt.
+3. Tippen Sie das Symbol an. Die Anzeige erscheint im Vollbild, ohne Adresszeile und Tabs, wie eine eigene App. Beim nächsten Anstecken entsperren
+   Sie das Gerät und tippen wieder auf das Symbol.
+
+**Ohne Symbol** geht es auch. Sie können beides nebeneinander benutzen: Die Anzeige erscheint dort, wo Sie gerade hinsehen.
 
 1. Öffnen Sie auf dem Gerät **Safari** und dann einen **neuen Tab**.
 2. Tippen Sie in die Adresszeile genau `data:,sesscue`, also mit Doppelpunkt und Komma, ohne Leerzeichen und alles klein. Doppelpunkt
@@ -62,10 +79,10 @@ darauf. Im Menü steht zu jedem angesteckten Gerät, was als Nächstes zu tun is
 3. Nach wenigen Sekunden erscheint die Anzeige. Lassen Sie diesen Tab offen. Beim nächsten Anstecken entsperren Sie das Gerät und holen in Safari
    diesen Tab nach vorn.
 
-**Warum diese seltsame Adresse?** Sie öffnet eine Seite, die nur auf Ihrem Gerät entsteht und die Safari von allen Webseiten abschottet. Der
-Connector schreibt nur dorthin. So kann keine fremde Webseite mitlesen.
+**Warum diese seltsame Adresse?** Das Symbol öffnet genau diese Adresse, Sie können sie auch selbst eintippen. Sie öffnet eine Seite, die nur auf
+Ihrem Gerät entsteht und die Safari von allen Webseiten abschottet. Der Connector schreibt nur dorthin. So kann keine fremde Webseite mitlesen.
 
-### iOS 9
+### iOS 10 und älter (erprobt: 9)
 
 1. Öffnen Sie auf dem iPad **Safari** und tippen Sie in die Adresszeile genau `about:blank`, mit Doppelpunkt, ohne Leerzeichen und alles klein. Den
    Doppelpunkt finden Sie mit der Taste **.?123**. Tippen Sie dann auf **Öffnen**. Die Seite ist kurz leer, dann stehen dort vier Schritte.
@@ -90,20 +107,34 @@ Connector schreibt nur dorthin. So kann keine fremde Webseite mitlesen.
   wenn man ein anderes abzieht. Hilft das nicht, nehmen Sie ein anderes Kabel.
 - **„Keine Verbindung zum Mac“ auf dem Gerät:** Läuft der Connector noch? Steckt das Kabel? Die Anzeige kommt von selbst zurück.
 - **„Kein Programm verbunden“:** Öffnen Sie am Mac SessCue. Ist in seinen Einstellungen **Tafel auf iPad oder iPhone zeigen** eingeschaltet?
-- **„Safari kann die Seite nicht öffnen“ oder es erscheint eine Suche:** In der Adresse fehlt der Doppelpunkt oder das Komma, oder es steht ein
-  Leerzeichen darin. Tippen Sie sie noch einmal.
+- **„System … ist noch nicht erprobt“:** Die graue Zeile ist ein Hinweis, kein Fehler. Mit dieser Version haben wir den Connector nicht ausprobiert,
+  er versucht es trotzdem. Gehen Sie vor wie oben beschrieben. Bleibt es bei „entsperren und Symbol „SessCue“ antippen …“, obwohl die Seite offen ist,
+  oder verlangt das Menü den Web-Inspektor, obwohl er an ist, dann passt der Connector noch nicht zu diesem System. [Claude Code oder
+  Codex](#selbst-etwas-bauen) können ihn anpassen.
+- **„Startsymbol schicken …“ fehlt im Menü:** Den Punkt gibt es nur ab iOS und iPadOS 11, wenn das Gerät dem Mac vertraut und der
+  Web-Inspektor eingeschaltet ist.
+- **„Profil geladen“ fehlt in den Einstellungen:** Ein geladenes Profil, das Sie nicht installieren, verschwindet nach einer Weile wieder. Lassen Sie
+  das Gerät entsperrt und klicken Sie am Mac noch einmal auf **Startsymbol schicken …**.
+- **Nach dem Schicken ist die Verbindung kurz weg:** Das kann vorkommen. Sie kommt von selbst wieder.
+- **„Safari kann die Seite nicht öffnen“ oder es erscheint eine Suche:** In der eingetippten Adresse fehlt der Doppelpunkt oder das Komma, oder es steht
+  ein Leerzeichen darin. Tippen Sie sie noch einmal.
 - **Es bleibt bei „Verbinde mit dem Mac …“:** Drücken Sie die Home-Taste und tippen Sie noch einmal auf das Symbol.
-- **Es bleibt bei der leeren Seite mit „sesscue“:** Vergleichen Sie die Adresse in Safari Zeichen für Zeichen: `data:,sesscue`. Sehen Sie dann am Mac im
-  Menü des Connectors nach, was dort steht.
+- **Das Symbol zeigt nur das Wort „sesscue“:** Die Anzeige kommt erst, wenn das Gerät am Mac hängt und der Connector läuft. Prüfen Sie auch, ob das Gerät
+  dem Mac vertraut und der Web-Inspektor eingeschaltet ist. Gleich nach dem Installieren des Symbols kann es ein bis zwei Minuten dauern: Manche Geräte
+  (bei uns das iPhone 8) melden sich danach kurz vom Kabel ab und kommen von selbst wieder.
+- **Es bleibt bei der leeren Seite mit „sesscue“:** Haben Sie die Adresse eingetippt, vergleichen Sie sie Zeichen für Zeichen: `data:,sesscue`. Sehen Sie
+  dann am Mac im Menü des Connectors nach, was dort steht.
 
 ## Entfernen
 
-1. Schalten Sie auf dem Gerät den Web-Inspektor wieder aus: **Einstellungen** → **Safari** → **Erweitert**. Stellen Sie unter
-   **Anzeige & Helligkeit** (bei iOS 9 unter **Allgemein**) auch die automatische Sperre wieder ein, zum Beispiel auf zwei Minuten. Schließen Sie den
-   Tab. Bei iOS 9 halten Sie das Symbol gedrückt, bis es wackelt, und tippen auf das ×.
-2. Klicken Sie am Mac oben auf das kleine iPad. Steht vor *Bei der Anmeldung starten* ein Haken, klicken Sie darauf. Öffnen Sie das Menü noch einmal
+1. Schalten Sie auf dem Gerät den Web-Inspektor wieder aus: **Einstellungen** → **Safari** → **Erweitert** (ab iOS 18: **Einstellungen** → **Apps** →
+   **Safari** → **Erweitert**). Stellen Sie unter **Anzeige & Helligkeit** (bei iOS 9 unter **Allgemein**) auch die automatische Sperre wieder ein, zum
+   Beispiel auf zwei Minuten. Schließen Sie den Tab. Bei iOS 10 und älter halten Sie das Symbol gedrückt, bis es wackelt, und tippen auf das ×.
+2. Haben Sie ab iOS 11 das Startsymbol installiert, entfernen Sie es auf dem Gerät über sein Profil: **Einstellungen** → **Allgemein** →
+   **VPN & Geräteverwaltung** → **SessCue** → **Profil entfernen**.
+3. Klicken Sie am Mac oben auf das kleine iPad. Steht vor *Bei der Anmeldung starten* ein Haken, klicken Sie darauf. Öffnen Sie das Menü noch einmal
    und klicken Sie auf **Beenden**.
-3. Ziehen Sie SessCue Connector aus dem Ordner „Programme“ in den Papierkorb.
+4. Ziehen Sie SessCue Connector aus dem Ordner „Programme“ in den Papierkorb.
 
 Zurück bleibt der kleine Ordner `~/Library/Application Support/SessCue Connector`. Er stört nicht.
 
@@ -118,7 +149,7 @@ Frag mich, welches Gerät ich habe, was es zeigen und was eine Berührung auslö
 ```
 
 Die Datei [AGENTS.md](../AGENTS.md) (auf Englisch) ist für die beiden geschrieben. Darin steht, wie eine Seite auf das Gerät kommt, wie man sie prüft und worauf zu achten ist. Auf Ihrem Gerät
-läuft ein System, das oben nicht in der Tabelle steht? Auch daran können sie den Connector anpassen.
+läuft ein System, mit dem es nicht klappt? Auch daran können sie den Connector anpassen.
 
 <p align="center"><img src="../bilder/beispiel-touchfeld.png" width="435" alt="Acht farbige Tasten, die Programme öffnen und den Mac stumm schalten, darüber Uhrzeit, Prozessor und Akku"> <img src="../bilder/beispiel-mac.png" width="435" alt="Prozessor, Kerne, Netz, Speicher und Akku des Mac"></p>
 
@@ -176,9 +207,12 @@ noch einmal.
   `stopPropagation()` auf. Mit `postMessage({connector:'next'})` oder `'previous'` schaltet die Seite auch selbst um; das Programm bekommt diese Meldung nicht.
 
 **Wie es funktioniert:** Der Connector spricht über `usbmuxd` mit dem Dienst `com.apple.webinspector`, dem Weg, den auch Apples Safari für seinen
-Web-Inspektor nimmt. Apple beschreibt ihn nicht offiziell und kann ihn ändern. Geschrieben wird nur in die Seite `data:,sesscue`, bei iOS 9 nur in
-die Seite des Symbols, dazu einmal die vier Schritte in eine leere Safari-Seite. Eine `data:`-Seite hat immer eine eigene Herkunft (opaque origin), eine leere Seite dagegen erbt die der Webseite, die ihren Tab
-geöffnet hat. Jedes Programm unter Ihrem Benutzerkonto darf den Socket benutzen, andere Benutzer nicht. Es gibt keinen Netzwerk-Code.
+Web-Inspektor nimmt. Apple beschreibt ihn nicht offiziell und kann ihn ändern. Geschrieben wird nur in die Seite `data:,sesscue`, bei iOS 10 und älter nur in
+eine Symbol-Seite, deren Adresse mit `data:text/html` beginnt, dazu einmal die vier Schritte in eine leere Safari-Seite. Eine `data:`-Seite hat immer eine eigene Herkunft (opaque origin), eine leere Seite dagegen erbt die der Webseite, die ihren Tab
+geöffnet hat. Das Startsymbol ab iOS 11 kommt über Apples Profil-Dienst am Kabel: ein nicht signiertes Profil, das nur einen Web-Clip
+enthält, also ein Symbol, das eine Adresse öffnet. Es öffnet sie im Vollbild, im Programm `com.apple.SafariViewService`; auch dort schreibt der
+Connector nur in die Seite `data:,sesscue`, und sind diese und eine in Safari offen, bekommt das Programm die Anzeige, das vorn ist. Jedes Programm
+unter Ihrem Benutzerkonto darf den Socket benutzen, andere Benutzer nicht. Es gibt keinen Netzwerk-Code.
 
 **Selbst bauen:** `swift test --package-path connector` und `bash connector/bauen.sh`, Ergebnis in `connector/build/`.
 

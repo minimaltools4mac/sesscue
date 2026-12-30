@@ -76,6 +76,47 @@ private func liste(_ adressen: String...) -> [String: Any] {
     #expect(Set(p.merke(Nachricht(art: "_rpc_applicationConnected:", inhalt: ["WIRApplicationIdentifierKey": "PID:1", "WIRApplicationBundleIdentifierKey": Programme.safari]), zu: Programme.safari)) == ["PID:1", "PID:2"])
 }
 
+@Test func zielImVollbild() {
+    var p = Programme()
+    _ = p.merke(Nachricht(art: "_rpc_reportConnectedApplicationList:", inhalt: ["WIRApplicationDictionaryKey": [
+        "PID:1": ["WIRApplicationBundleIdentifierKey": Programme.safari, "WIRIsApplicationActiveKey": 1],
+        "PID:4": ["WIRApplicationBundleIdentifierKey": "com.example.fremd", "WIRIsApplicationActiveKey": 2],
+        "PID:6": ["WIRApplicationBundleIdentifierKey": Programme.vollbild, "WIRIsApplicationActiveKey": 2],
+        "PID:7": ["WIRApplicationBundleIdentifierKey": "com.apple.WebKit.WebContent", "WIRHostApplicationIdentifierKey": "PID:6"]]]), zu: Programme.vollbild)
+    #expect(p.ziele("PID:6", liste(eigene), alt: false) == [1])
+    #expect(p.ziele("PID:7", liste(eigene), alt: false) == [1])
+    #expect(p.ziele("PID:6", liste("https://example.com", "about:blank", "data:,andere", "data:text/html,x"), alt: false).isEmpty)
+    #expect(p.ziele("PID:4", liste(eigene), alt: false).isEmpty)                    // unsere Adresse in einem dritten Programm
+    #expect(p.ziele("PID:6", liste("data:text/html,x"), alt: true).isEmpty)          // der alte Weg kennt das Vollbild-Programm nicht
+    #expect(p.istVorn("PID:6")); #expect(p.istVorn("PID:7")); #expect(!p.istVorn("PID:1")); #expect(!p.istVorn("PID:9"))
+}
+
+@Test func vornGewinnt() {
+    func u(_ selbes: Bool, juenger: Bool = false, wartet: Bool = false, neu: Bool = false, bisher: Bool = false) -> Bool {
+        Geraet.uebernimmt(selbesProgramm: selbes, juenger: juenger, wartetLange: wartet, neuesVorn: neu, bisherigesVorn: bisher)
+    }
+    #expect(u(false, neu: true)); #expect(!u(false, neu: true, bisher: true)); #expect(!u(false)); #expect(!u(false, bisher: true))
+    #expect(u(false, wartet: true)); #expect(u(false, wartet: true, neu: true, bisher: true))   // wie bisher: Eine Seite, die lange nur wartet, darf abgelöst werden,
+    #expect(!u(false, wartet: true, bisher: true))                                  // nur nicht aus dem Hintergrund, solange ihr Programm vorn ist
+    #expect(u(true, juenger: true)); #expect(!u(true, wartet: true, neu: true))     // im selben Programm zählt nur die jüngere Seite
+}
+
+@Test func sprechweiseJeVersion() {
+    func w(_ version: String) -> [Bool]? { Geraet.sprechweise(version).map { [$0.alt, $0.erprobt] } }
+    #expect(w("9.3.6") == [true, true]); #expect(w("10.3.3") == [true, false])                 // alter Weg
+    #expect(w("11.4") == [false, false]); #expect(w("12.5.7") == [false, false]); #expect(w("18.2") == [false, false])
+    #expect(w("16.1.2") == [false, true]); #expect(w("17.7.12") == [false, true]); #expect(w("26.7.5") == [false, true])
+    #expect(w("?") == nil); #expect(w("") == nil)                                               // nicht lesbar: nichts versuchen
+}
+
+@Test func profilOeffnetUnsereSeiteImVollbild() throws {
+    let clips = try #require(plist(Profil.daten(bild: Data([1, 2, 3])))["PayloadContent"] as? [[String: Any]])
+    #expect(clips.count == 1)
+    #expect(clips.first?["URL"] as? String == Seite.adresse)
+    #expect(clips.first?["Icon"] as? Data == Data([1, 2, 3]))
+    #expect(clips.first?["FullScreen"] as? Bool == true)
+}
+
 @Test func skripteTrennen() {
     let (html, skripte) = trenneSkripte("<body><script>var a='$1';</script><p>Text</p>\n<SCRIPT type=\"text/javascript\">\nb();\n</SCRIPT></body>")
     #expect(html == "<body><p>Text</p>\n</body>")

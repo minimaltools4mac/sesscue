@@ -5,9 +5,9 @@ public enum Lage: Equatable, Sendable {
     case verbindet
     case vertrautNicht              // keine Kopplung mit diesem Mac
     case schalterAus                // „Webinformationen“ / „Web-Inspektor“ ist aus
-    case nichtErprobt(String)       // Systemversion, z. B. „12.5“
-    case wartetAufSymbol            // iOS 9: Symbol „SessCue“ antippen
-    case wartetAufSeite             // iOS 16/17: die Adresse aus dem Menü in Safari öffnen
+    case nichtErprobt(String)       // Systemversion nicht lesbar: Dann wird nichts versucht
+    case wartetAufSymbol            // alter Weg (bis iOS 10): Symbol „SessCue“ antippen
+    case wartetAufSeite             // neuer Weg (ab iOS 11): Symbol „SessCue“ antippen oder die Adresse aus dem Menü in Safari öffnen
     case zeigt
 }
 
@@ -28,7 +28,6 @@ public protocol Geraetequelle: AnyObject {
     var bereit: ((Anzeige) -> Void)? { get set }            // Seite hat geantwortet, ist aber noch zu schreiben
     var weg: ((Anzeige) -> Void)? { get set }
     var gemeldet: ((Anzeige, String) -> Void)? { get set }  // JSON-Text aus postMessage(…)
-    var lagen: (([(name: String, lage: Lage)]) -> Void)? { get set }
     func start()
 }
 

@@ -1,6 +1,6 @@
 import Naht
 
-/// Seite, die als Symbol auf den Home-Bildschirm kommt (iOS 9). Vom Symbol gestartet wartet sie auf den Mac, in Safari erklärt sie die vier Schritte.
+/// Seite, die als Symbol auf den Home-Bildschirm kommt (alter Weg, bis iOS 10). Vom Symbol gestartet wartet sie auf den Mac, in Safari erklärt sie die vier Schritte.
 enum Startseite {
     private static let bild = "iVBORw0KGgoAAAANSUhEUgAAAJgAAACYCAIAAACXoLd2AAABOElEQVR42u3bMQ2AQBREwdNARUlODj0N1jCBhDNFDR5+cQmbSZ6CnXrbsnYF1EwAUiAFUiBBCqRACiRIgRRIgRRIkAIpkAIJUiAFUiBBCqRACqRAghRI/QTyvTcVAgkSJEiQIAUSJEiQIEEKJEiQIEGCBAlSIEGCBAkSpECCBAkSJEiBBAkSJEiQIHMh5fshkAIJUiAFUpMg9+tRIZAgQYIECVIgQYIECRKkQIIECRIkSJAgBRIkSJAgQQokSJAgQYIUSJAgQYIECTIXUr4fAimQIAVSIDUJ8hinCoEECRIkSJACCRIkSJAgBRIkSJAgQYIEKZAgQYIECVIgQYIECRKkQIIECRIkSJC5kPL9EEiBBCmQAimQIAVSIAUSpEAKpEAKJEiBFEiBBCmQAimQAglSIAVSIKP7AB/oNGrZBHnmAAAAAElFTkSuQmCC"
     static var html: String {

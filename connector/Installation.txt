@@ -5,8 +5,9 @@
 ENGLISH
 
 SessCue Connector shows the SessCue board on an old iPad or iPhone,
-using nothing but the charging cable. It works with iOS 9 and with iOS or
-iPadOS 16 and 17. Install SessCue first and keep it open.
+using nothing but the charging cable. It is tested with iOS 9 and with iOS
+or iPadOS 16, 17 and 26, and it tries other versions, too, without any
+promise. Install SessCue first and keep it open.
 
 1. Drag "SessCue Connector" onto the "Applications" folder.
 2. Open it from the "Applications" folder. The first time, your Mac
@@ -17,16 +18,22 @@ iPadOS 16 and 17. Install SessCue first and keep it open.
    screen, near the clock: a small iPad.
 3. Connect the device with the cable, unlock it and tap "Trust".
 4. On the device: "Settings", "Safari", "Advanced", turn on "Web
-   Inspector". Then set "Auto-Lock" to "Never" ("Settings", "Display &
+   Inspector" (iOS 18 or later: "Settings", "Apps", "Safari",
+   "Advanced"). Then set "Auto-Lock" to "Never" ("Settings", "Display &
    Brightness"; in iOS 9 "Settings", "General").
-5. iOS and iPadOS 16 or 17: open a new tab in Safari on the device and
-   type exactly
+5. iOS and iPadOS 11 or later: on your Mac, click the small iPad and then
+   "Send Start Icon…" under your device. On the device, open
+   "Settings", tap "Profile Downloaded", then "Install", and follow the
+   instructions. (The device says the profile is not signed. It only
+   contains the icon.) Then tap the new icon "SessCue": the board
+   appears in full screen, without address bar and tabs.
+   Without the icon: open a new tab in Safari and type exactly
       data:,sesscue
    then tap "Go". A blank page appears with nothing but the word
    "sesscue", and a little later the board. Leave this tab open.
-   iOS 9: type exactly about:blank in Safari, with the colon and without
-   spaces, then tap "Go". The page shows four steps; follow them. Then
-   tap the new icon "SessCue".
+   iOS 10 and earlier: type exactly about:blank in Safari, with the
+   colon and without spaces, then tap "Go". The page shows four steps;
+   follow them. Then tap the new icon "SessCue".
 
 From now on, SessCue starts the Connector for you. You can turn this off
 in SessCue's settings: "Show the board on iPad or iPhone".
@@ -40,9 +47,9 @@ https://github.com/minimaltools4mac/sesscue/tree/main/connector
 DEUTSCH
 
 SessCue Connector zeigt die Tafel von SessCue auf einem alten iPad oder
-iPhone, nur über das Ladekabel. Er funktioniert mit iOS 9 und mit iOS
-oder iPadOS 16 und 17. Installieren Sie zuerst SessCue und lassen Sie es
-geöffnet.
+iPhone, nur über das Ladekabel. Erprobt ist er mit iOS 9 und mit iOS
+oder iPadOS 16, 17 und 26; andere Versionen probiert er auch, ohne
+Gewähr. Installieren Sie zuerst SessCue und lassen Sie es geöffnet.
 
 1. Ziehen Sie "SessCue Connector" auf den Ordner "Applications". So
    heißt hier der Ordner "Programme".
@@ -56,19 +63,26 @@ geöffnet.
 3. Stecken Sie das Gerät mit dem Kabel an, entsperren Sie es und tippen
    Sie auf "Vertrauen".
 4. Auf dem Gerät: "Einstellungen", "Safari", "Erweitert",
-   "Web-Inspektor" einschalten (heißt manchmal "Webinformationen").
+   "Web-Inspektor" einschalten (heißt manchmal "Webinformationen"; ab
+   iOS 18: "Einstellungen", "Apps", "Safari", "Erweitert").
    Stellen Sie dann "Automatische Sperre" auf "Nie" ("Einstellungen",
    "Anzeige & Helligkeit", bei iOS 9 "Einstellungen", "Allgemein").
-5. iOS und iPadOS 16 oder 17: Öffnen Sie auf dem Gerät in Safari
-   einen neuen Tab und tippen Sie genau
+5. iOS und iPadOS 11 und neuer: Klicken Sie am Mac auf das kleine iPad
+   und dann unter Ihrem Gerät auf "Startsymbol schicken …". Öffnen Sie
+   auf dem Gerät die "Einstellungen", tippen Sie auf "Profil geladen",
+   dann auf "Installieren", und folgen Sie den Hinweisen. (Das Gerät
+   meldet, dass das Profil nicht signiert ist. Es enthält nur das
+   Symbol.) Tippen Sie dann auf das neue Symbol "SessCue": Die Tafel
+   erscheint im Vollbild, ohne Adresszeile und Tabs.
+   Ohne Symbol: Öffnen Sie in Safari einen neuen Tab, tippen Sie genau
       data:,sesscue
    und dann auf "Öffnen". Es erscheint eine leere Seite, auf der nur
    "sesscue" steht, und kurz danach die Tafel. Lassen Sie diesen Tab
    offen.
-   iOS 9: Tippen Sie in Safari genau about:blank, mit Doppelpunkt und
-   ohne Leerzeichen, und dann auf "Öffnen". Auf der Seite erscheinen
-   vier Schritte, folgen Sie ihnen. Tippen Sie dann auf das neue Symbol
-   "SessCue".
+   iOS 10 und älter: Tippen Sie in Safari genau about:blank, mit
+   Doppelpunkt und ohne Leerzeichen, und dann auf "Öffnen". Auf der
+   Seite erscheinen vier Schritte, folgen Sie ihnen. Tippen Sie dann auf
+   das neue Symbol "SessCue".
 
 Von nun an startet SessCue den Connector mit. Abschalten können Sie das
 in den Einstellungen von SessCue: "Tafel auf iPad oder iPhone zeigen".

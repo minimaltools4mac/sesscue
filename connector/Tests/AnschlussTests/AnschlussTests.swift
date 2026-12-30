@@ -14,7 +14,7 @@ private final class Schirm: Anzeige {
 }
 
 private final class Quelle: Geraetequelle {
-    var bereit: ((Anzeige) -> Void)?, weg: ((Anzeige) -> Void)?, gemeldet: ((Anzeige, String) -> Void)?, lagen: (([(name: String, lage: Lage)]) -> Void)?
+    var bereit: ((Anzeige) -> Void)?, weg: ((Anzeige) -> Void)?, gemeldet: ((Anzeige, String) -> Void)?
     func start() {}
 }
 

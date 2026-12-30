@@ -25,7 +25,7 @@ struct Zerleger {
 
 struct Nachricht { let art: String, inhalt: [String: Any] }
 
-/// Die beiden Sprechweisen des Web-Inspektors. `alt` (iOS 9): Jede Nachricht steckt, auch in Teilen, in einem Umschlag. Neuer: ohne Umschlag.
+/// Die beiden Sprechweisen des Web-Inspektors. `alt` (bis iOS 10, erprobt mit 9): Jede Nachricht steckt, auch in Teilen, in einem Umschlag. Neuer (ab iOS 11, erprobt mit 16, 17 und 26): ohne Umschlag.
 struct Inspektor {
     let alt: Bool
     private let kennung = UUID().uuidString
@@ -53,14 +53,16 @@ struct Inspektor {
 
 /// Programme auf dem Gerät, die Seiten zeigen können.
 struct Programme {
-    static let safari = "com.apple.mobilesafari", symbol = "com.apple.webapp"
-    private var bekannt: [String: (name: String, wirt: String?)] = [:]
+    /// `vollbild`: Dort läuft auf dem neuen Weg die Seite des Startsymbols (gemessen mit iOS 16, 17 und 26). Dasselbe Programm zeigt auch die Browser-Fenster anderer Apps;
+    /// geschrieben wird deshalb wie in Safari nur in die Seite mit genau unserer Adresse.
+    static let safari = "com.apple.mobilesafari", symbol = "com.apple.webapp", vollbild = "com.apple.SafariViewService"
+    private var bekannt: [String: (name: String, wirt: String?, vorn: Bool)] = [:]
 
     /// Merkt sich neue und geänderte Programme und nennt, wessen Seitenliste für `ziel` jetzt zu holen ist.
     mutating func merke(_ n: Nachricht, zu ziel: String) -> [String] {
         var neu = n.inhalt["WIRApplicationDictionaryKey"] as? [String: [String: Any]] ?? [:]
         if ["_rpc_applicationConnected:", "_rpc_applicationUpdated:"].contains(n.art), let k = n.inhalt["WIRApplicationIdentifierKey"] as? String { neu[k] = n.inhalt }
-        for (k, p) in neu { bekannt[k] = (p["WIRApplicationBundleIdentifierKey"] as? String ?? "", p["WIRHostApplicationIdentifierKey"] as? String) }
+        for (k, p) in neu { bekannt[k] = (p["WIRApplicationBundleIdentifierKey"] as? String ?? "", p["WIRHostApplicationIdentifierKey"] as? String, p["WIRIsApplicationActiveKey"] as? Int == 2) }
         return alle(ziel).filter { neu[$0] != nil || neu[bekannt[$0]?.wirt ?? ""] != nil }
     }
     mutating func entferne(_ k: String) { bekannt[k] = nil }
@@ -71,13 +73,15 @@ struct Programme {
         return p.name == ziel || p.wirt.flatMap { bekannt[$0]?.name } == ziel
     }
     func alle(_ ziel: String) -> [String] { bekannt.keys.filter { gehoert($0, zu: ziel) } }
+    /// Ist das Programm (oder das, für das es arbeitet) auf dem Gerät gerade vorn? Das Gerät meldet 2 für vorn, 1 für eben verlassen, 0 für den Hintergrund.
+    func istVorn(_ k: String) -> Bool { bekannt[k].map { $0.vorn || $0.wirt.flatMap { bekannt[$0]?.vorn } == true } == true }
 
-    /// Seiten des Programms `k`, in die geschrieben werden darf: bei „alt“ die Symbol-Seite, sonst nur Safari-Seiten mit genau dieser Adresse.
+    /// Seiten des Programms `k`, in die geschrieben werden darf: bei „alt“ die Symbol-Seite, sonst nur Seiten in Safari oder im Vollbild-Programm mit genau dieser Adresse.
     func ziele(_ k: String, _ liste: [String: Any], alt: Bool) -> [Int] {
-        guard gehoert(k, zu: alt ? Self.symbol : Self.safari) else { return [] }
+        guard alt ? gehoert(k, zu: Self.symbol) : gehoert(k, zu: Self.safari) || gehoert(k, zu: Self.vollbild) else { return [] }
         return Self.seiten(liste) { alt ? $0.hasPrefix("data:text/html") : $0 == Seite.adresse }
     }
-    /// Leere Seiten in Safari. Nur für die Startseite mit den vier Schritten (iOS 9), dort steht nichts Vertrauliches.
+    /// Leere Seiten in Safari. Nur für die Startseite mit den vier Schritten (alter Weg), dort steht nichts Vertrauliches.
     func leere(_ k: String, _ liste: [String: Any]) -> [Int] { gehoert(k, zu: Self.safari) ? Self.seiten(liste) { $0 == "about:blank" || $0.hasPrefix("about:blank#") } : [] }
 
     private static func seiten(_ liste: [String: Any], _ passt: (String) -> Bool) -> [Int] {
@@ -88,7 +92,7 @@ struct Programme {
 /// Eine Seite auf dem Gerät und der Absender, unter dem wir mit ihr sprechen.
 struct Seite {
     enum Stand { case wartet, bereit, geschrieben }
-    /// Tippt der Nutzer ab iOS 16 in Safari ein.
+    /// Öffnet auf dem neuen Weg das Startsymbol im Vollbild; der Nutzer kann sie auch selbst in Safari eintippen.
     static let adresse = "data:,sesscue"
     let programm: String, nummer: Int, absender = UUID().uuidString, seit = zeit()
     var ziel: String?, stand = Stand.wartet
@@ -104,8 +108,9 @@ struct Seite {
 
     /// JavaScript-Bedingung vor jedem Schreiben und Rufen: Steht dort noch die Seite, in die wir schreiben dürfen?
     /// Am 29.12.2026 in WebKit nachgestellt: Eine leere Seite (about:blank) erbt die Herkunft der Webseite, die ihren Tab geöffnet hat; die könnte mitlesen.
-    /// Eine `data:`-Seite hat immer eine eigene Herkunft, und keine Webseite kann einen Tab dorthin schicken. `location` lässt sich nicht überschreiben,
-    /// jede Funktion schon: deshalb nur `===`.
+    /// Eine `data:`-Seite hat immer eine eigene Herkunft: Darauf ruht der Schutz. Neuere Systeme lassen zudem keine Webseite einen Tab dorthin schicken;
+    /// bei älteren (vor 2020) ist das nicht gesichert. `location` lässt sich nicht überschreiben,
+    /// jede Funktion schon: deshalb auf dem neuen Weg nur `===`.
     static func istUnsere(alt: Bool) -> String { alt ? "(location.href.indexOf('data:text/html')===0)" : "(location.href===\(jsText(adresse)))" }
 
     /// Prüft und führt erst dann `js` aus. Liefert „fremd“, „fehlt“ (unsere Hülle ist weg), „fehler“ (js ist gescheitert) oder „gut“.
@@ -120,7 +125,7 @@ enum Meldung: Equatable {
     case ziel(String)                                       // nur „neu“: wohin Befehle gehen
     case antwort(Int, wert: String?, gescheitert: Bool)
     case konsole(String)
-    case nochmal                                            // dieselbe Konsolenzeile wie eben (iOS 16/17 zählen nur hoch)
+    case nochmal                                            // dieselbe Konsolenzeile wie eben (der neue Weg zählt nur hoch)
 
     init?(_ daten: Data, alt: Bool) {
         guard var j = Self.json(daten) else { return nil }

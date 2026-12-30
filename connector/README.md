@@ -14,11 +14,18 @@ You don't need Wi-Fi, an Apple Account on the device or an app from the App Stor
 | System on the device | Tested on | How it starts |
 |---|---|---|
 | **iOS 9** | iPad (3rd generation), iOS 9.3.6 | its own icon on the Home Screen, fills the whole screen |
-| **iOS 16, iPadOS 16** | iPhone 8, iOS 16.1.2 | in Safari |
-| **iOS 17, iPadOS 17** | iPad (6th generation), iPadOS 17.7.12 | in Safari |
+| **iOS 16, iPadOS 16** | iPhone 8, iOS 16.1.2 | its own icon on the Home Screen, fills the whole screen |
+| **iOS 17, iPadOS 17** | iPad (6th generation), iPadOS 17.7.12 | its own icon on the Home Screen, fills the whole screen |
+| **iOS 26, iPadOS 26** | iPad Pro 11″ (1st generation), iPadOS 26.7.5 | its own icon on the Home Screen, fills the whole screen |
 
 You find the number on the device under **Settings** → **General** → **About**, next to "Version", "iOS Version" or
-"iPadOS Version". With any other system, the Connector says "not tested with system … yet" and does nothing.
+"iPadOS Version".
+
+**If your system isn't in the table, the Connector still tries it:** before version 11 the way it does with iOS 9, from version 11 on the way it does with
+iOS 16. The menu says so honestly in a gray line under the device, for example "System 18.2 has not been tested yet". iOS and iPadOS 13 to 15, 18 and anything newer than 26
+probably work like 16, 17 and 26, but nobody has tried them here. With iOS 11 to 12.1 it will probably not work, iOS 10 and iOS 12.2 to 12.5 are worth a
+try, and with iOS 8 and earlier it may stay at "connecting…". If you try such a system, tell us the device and version in an
+[issue](https://github.com/minimaltools4mac/sesscue/issues) and whether it worked, without names or serial numbers.
 
 Your Mac needs an Apple chip and macOS 26 or higher, as for [SessCue](../README.md#will-it-run-on-my-mac). The cable must be able to transfer data.
 Some cheap cables only charge.
@@ -45,13 +52,24 @@ connected device, the menu says what to do next.
 1. **Connect and trust.** Connect the device to your Mac and unlock it. If it asks "Trust This Computer?", tap **Trust** and enter the passcode of the
    device. If it doesn't ask, open the Finder on your Mac, click the device in the list on the left and confirm **Trust** there and on the device. If the device
    isn't in the list, try a different cable.
-2. **Turn on Web Inspector.** On the device, tap **Settings** → **Safari** → **Advanced** and turn on **Web Inspector**.
+2. **Turn on Web Inspector.** On the device, tap **Settings** → **Safari** → **Advanced** (iOS 18 or later: **Settings** → **Apps** → **Safari** →
+   **Advanced**) and turn on **Web Inspector**.
 3. **Stop it from locking by itself.** Tap **Settings** → **Display & Brightness** → **Auto-Lock** → **Never**. Remember what it was
    set to before. In iOS 9, **Auto-Lock** is under **General**.
 
 ## Start the display
 
-### iOS and iPadOS 16 or 17
+### iOS and iPadOS 11 or later (tested: 16, 17 and 26)
+
+1. On your Mac, click the small iPad at the top, then **Send Start Icon…** under your device. The device is connected by cable and unlocked. Your Mac
+   sends it a profile, which is a small settings file.
+2. On the device, open **Settings**, tap **Profile Downloaded** at the top, then **Install**. Follow the instructions on the device. It tells you that the
+   profile is not signed, which means it has no verified sender. It only contains the icon. The **SessCue** icon then appears on the Home Screen;
+   it replaces one that is already there.
+3. Tap the icon. The display appears in full screen, without address bar and tabs, like an app of its own. The next time you connect the device, unlock it
+   and tap the icon again.
+
+It also works **without the icon**. You can use both side by side: the display appears wherever you are looking.
 
 1. On the device, open **Safari**, then open a **new tab**.
 2. Type exactly `data:,sesscue` into the address bar, with the colon and the comma, without spaces and all in lowercase. The **123** key takes
@@ -59,10 +77,10 @@ connected device, the menu says what to do next.
 3. After a few seconds, the display appears. Leave this tab open. The next time you connect the device, unlock it and bring this tab to the front in
    Safari.
 
-**Why this strange address?** It opens a page that exists only on your device and that Safari keeps apart from all websites. The Connector only writes
-there. That way, no website can read along.
+**Why this strange address?** The icon opens exactly this address, and you can also type it yourself. It opens a page that exists only on your device
+and that Safari keeps apart from all websites. The Connector only writes there. That way, no website can read along.
 
-### iOS 9
+### iOS 10 and earlier (tested: 9)
 
 1. On the iPad, open **Safari** and type exactly `about:blank` into the address bar, with the colon, without spaces and all in lowercase. The **.?123**
    key takes you to the colon. Then tap **Go**. The page is empty for a moment, then it shows four steps.
@@ -87,17 +105,32 @@ there. That way, no website can read along.
   one. If that doesn't help, try a different cable.
 - **"No Connection to the Mac" on the device:** is the Connector still running? Is the cable plugged in? The display comes back by itself.
 - **"No App Connected":** open SessCue on your Mac. Is **Show the board on iPad or iPhone** turned on in its settings?
-- **"Safari cannot open the page", or you see a search:** the colon or the comma is missing from the address, or there is a space in it. Type it again.
+- **"System … has not been tested yet":** the gray line is a note, not an error. We haven't tried the Connector with this version, it tries anyway.
+  Go ahead as described above. If the menu stays at "unlock and tap the “SessCue” icon …" although the page is open, or asks for Web Inspector although
+  it is on, the Connector doesn't fit this system yet. [Claude Code or Codex](#build-something-of-your-own) can adapt it.
+- **"Send Start Icon…" is missing from the menu:** it only appears for iOS and iPadOS 11 or later, once the device trusts your Mac and Web Inspector is
+  turned on.
+- **"Profile Downloaded" is missing in Settings:** a downloaded profile that you don't install disappears again after a while. Keep the device unlocked and
+  click **Send Start Icon…** on your Mac again.
+- **The connection drops briefly after sending:** this can happen. It comes back by itself.
+- **"Safari cannot open the page", or you see a search:** the colon or the comma is missing from the address you typed, or there is a space in it. Type it
+  again.
 - **It keeps saying "Connecting to the Mac…":** press the Home button and tap the icon again.
-- **It still just says "sesscue":** compare the address in Safari character by character: `data:,sesscue`. Then look at what the Connector's menu on your Mac
-  says.
+- **The icon shows nothing but the word "sesscue":** the display only comes once the device is connected to your Mac and the Connector is running. Also check
+  that the device trusts your Mac and that Web Inspector is turned on. Right after installing the icon it can take a minute or two: some devices
+  (here the iPhone 8) drop off the cable for a moment and come back on their own.
+- **It still just says "sesscue":** if you typed the address, compare it character by character: `data:,sesscue`. Then look at what the Connector's menu
+  on your Mac says.
 
 ## Remove
 
-1. On the device, turn Web Inspector off again: **Settings** → **Safari** → **Advanced**. Under **Display & Brightness** (in
-   iOS 9 under **General**), set Auto-Lock again, too, for example to two minutes. Close the tab. In iOS 9, hold the icon until it wiggles, then tap the ×.
-2. On your Mac, click the small iPad at the top. If there is a check mark next to *Open at Login*, click it. Open the menu again and click **Quit**.
-3. Drag SessCue Connector from the "Applications" folder to the Trash.
+1. On the device, turn Web Inspector off again: **Settings** → **Safari** → **Advanced** (iOS 18 or later: **Settings** → **Apps** → **Safari** →
+   **Advanced**). Under **Display & Brightness** (in iOS 9 under **General**), set Auto-Lock again, too, for example to two minutes. Close the tab. In
+   iOS 10 and earlier, hold the icon until it wiggles, then tap the ×.
+2. If you installed the start icon (iOS 11 or later), remove it on the device through its profile: **Settings** → **General** →
+   **VPN & Device Management** → **SessCue** → **Remove Profile**.
+3. On your Mac, click the small iPad at the top. If there is a check mark next to *Open at Login*, click it. Open the menu again and click **Quit**.
+4. Drag SessCue Connector from the "Applications" folder to the Trash.
 
 The small folder `~/Library/Application Support/SessCue Connector` stays behind. It does no harm.
 
@@ -112,7 +145,7 @@ Ask me which device I have, what it should show and what a touch should do.
 ```
 
 [AGENTS.md](../AGENTS.md) is written for them. It explains how to bring a page to the device, how to check it and what to watch out for. Your device
-runs a system that isn't in the table above? They can adapt the Connector to it, too.
+runs a system it doesn't work with? They can adapt the Connector to it, too.
 
 <p align="center"><img src="../bilder/beispiel-touchfeld.png" width="435" alt="Eight colored keys that open apps and mute the Mac, with time, processor and battery above"> <img src="../bilder/beispiel-mac.png" width="435" alt="Processor, cores, network, memory and battery of the Mac"></p>
 
@@ -169,8 +202,8 @@ is reported there. If the connection drops, reconnect and send the page again.
   With `postMessage({connector:'next'})` or `'previous'` the page can switch by itself, too; the program doesn't get this message.
 
 **How it works:** the Connector talks through `usbmuxd` to the service `com.apple.webinspector`, the path that Apple's own Safari uses for its Web Inspector.
-Apple does not document it officially and can change it. The Connector only writes to the page `data:,sesscue`, and in iOS 9 only to the page of the
-icon, plus the four steps once into a blank Safari page. A `data:` page always has an origin of its own (opaque origin), while a blank page inherits the one of the website that opened its tab. Any program under your user account may use the socket, other users may not. There is no network code.
+Apple does not document it officially and can change it. The Connector only writes to the page `data:,sesscue`, and in iOS 10 and earlier only to an icon
+page whose address starts with `data:text/html`, plus the four steps once into a blank Safari page. A `data:` page always has an origin of its own (opaque origin), while a blank page inherits the one of the website that opened its tab. The start icon for iOS 11 or later comes through Apple's profile service over the cable: an unsigned profile that contains nothing but a web clip, which is an icon that opens an address. It opens it in full screen, in the program `com.apple.SafariViewService`; there, too, the Connector only writes to the page `data:,sesscue`, and if that one and one in Safari are open, the program in front gets the display. Any program under your user account may use the socket, other users may not. There is no network code.
 
 **Build from source:** `swift test --package-path connector` and `bash connector/bauen.sh`, result in `connector/build/`.
 
